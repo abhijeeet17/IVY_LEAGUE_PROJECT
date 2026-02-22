@@ -1,0 +1,170 @@
+{% extends "base/base.html" %}
+{% block title %}{{ opportunity.title }} — Ivy Intelligence{% endblock %}
+{% block page_title %}Opportunity Detail{% endblock %}
+
+{% block topbar_actions %}
+<a href="/opportunities/" class="btn btn-outline btn-sm">← Back</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;">
+
+  <!-- Main Content -->
+  <div>
+    <div class="card mb-2">
+      <div class="flex gap-2 mb-2" style="flex-wrap:wrap;">
+        <span class="badge badge-{{ opportunity.domain|lower }}">{{ opportunity.get_domain_display }}</span>
+        <span class="badge badge-research">{{ opportunity.get_opportunity_type_display }}</span>
+        <span class="badge badge-{% if opportunity.status == 'OPEN' %}open{% elif opportunity.status == 'CLOSING_SOON' %}closing{% else %}other{% endif %}">
+          {{ opportunity.status }}
+        </span>
+        {% if opportunity.is_remote %}
+        <span class="badge" style="background:#D1FAE5;color:#065F46;">🌐 Remote</span>
+        {% endif %}
+        <span class="badge" style="background:#F3F4F6;color:#6B7280;">
+          AI Confidence: {{ opportunity.domain_confidence|floatformat:0 }}%
+        </span>
+      </div>
+
+      <h1 style="font-size:22px;font-weight:700;line-height:1.3;margin-bottom:12px;">
+        {{ opportunity.title }}
+      </h1>
+
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;font-size:13px;color:var(--muted);">
+        <span>🏛 <strong>{{ opportunity.university_name }}</strong></span>
+        {% if opportunity.deadline %}
+        <span>📅 Deadline: <strong style="color:{% if opportunity.is_closing_soon %}var(--danger){% else %}var(--text){% endif %};">
+          {{ opportunity.deadline }}
+          {% if opportunity.is_closing_soon %} ({{ opportunity.days_until_deadline }} days){% endif %}
+        </strong></span>
+        {% endif %}
+        {% if opportunity.location %}
+        <span>📍 {{ opportunity.location }}</span>
+        {% endif %}
+        {% if opportunity.stipend %}
+        <span>💰 {{ opportunity.stipend }}</span>
+        {% endif %}
+        <span>👁 {{ opportunity.views_count }} views</span>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:20px;">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">Description</h3>
+        <div style="line-height:1.7;color:#374151;font-size:14px;white-space:pre-wrap;">{{ opportunity.description }}</div>
+      </div>
+
+      {% if opportunity.eligibility %}
+      <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:20px;">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">Eligibility</h3>
+        <div style="line-height:1.7;font-size:14px;">{{ opportunity.eligibility }}</div>
+      </div>
+      {% endif %}
+
+      {% if opportunity.required_skills %}
+      <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:20px;">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">Required Skills</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          {% for skill in opportunity.required_skills.split %}
+          <span class="badge badge-cs">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:20px;font-size:12px;color:var(--muted);">
+        🕒 Extracted {{ opportunity.extracted_at|timesince }} ago
+        · <a href="{{ opportunity.source_url }}" target="_blank" style="color:var(--ivy);">View Source ↗</a>
+      </div>
+    </div>
+
+    <!-- Related -->
+    {% if related %}
+    <div class="card">
+      <h3 class="card-title">Similar Opportunities</h3>
+      {% for rel in related %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+        <a href="/opportunities/{{ rel.pk }}/" style="font-weight:500;font-size:14px;color:var(--text);text-decoration:none;display:block;">
+          {{ rel.title|truncatechars:70 }}
+        </a>
+        <div class="text-sm text-muted mt-1">{{ rel.university_name }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div>
+    <!-- Apply Card -->
+    <div class="card mb-2">
+      {% if has_applied %}
+      <div class="alert alert-success">✅ Applied — {{ application.status }}</div>
+      <a href="{{ opportunity.source_url }}" target="_blank" class="btn btn-outline w-full" style="justify-content:center;">
+        View on University Site ↗
+      </a>
+      {% elif user.is_authenticated %}
+      <h3 class="card-title">Apply Now</h3>
+      <form method="post" action="/opportunities/{{ opportunity.pk }}/apply/">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Cover Letter <span class="text-muted">(optional)</span></label>
+          <textarea name="cover_letter" class="form-control" rows="5"
+                    placeholder="Briefly describe why you're a good fit..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;margin-bottom:8px;">
+          Submit Application
+        </button>
+      </form>
+      <a href="{{ opportunity.application_url|default:opportunity.source_url }}" target="_blank"
+         class="btn btn-outline w-full" style="justify-content:center;">
+        Apply on University Site ↗
+      </a>
+      {% else %}
+      <h3 class="card-title">Apply Now</h3>
+      <p class="text-sm text-muted mb-2">Sign in to apply and track your application.</p>
+      <a href="/students/login/?next=/opportunities/{{ opportunity.pk }}/" class="btn btn-primary w-full" style="justify-content:center;">
+        Sign In to Apply
+      </a>
+      {% endif %}
+    </div>
+
+    <!-- Quick Info -->
+    <div class="card">
+      <h3 class="card-title">Quick Info</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
+        <div>
+          <div class="text-muted">University</div>
+          <div style="font-weight:500;">{{ opportunity.university_name }}</div>
+        </div>
+        <div>
+          <div class="text-muted">Type</div>
+          <div style="font-weight:500;">{{ opportunity.get_opportunity_type_display }}</div>
+        </div>
+        <div>
+          <div class="text-muted">Domain</div>
+          <div style="font-weight:500;">{{ opportunity.get_domain_display }}</div>
+        </div>
+        {% if opportunity.deadline %}
+        <div>
+          <div class="text-muted">Deadline</div>
+          <div style="font-weight:500;{% if opportunity.is_closing_soon %}color:var(--danger);{% endif %}">
+            {{ opportunity.deadline }}
+          </div>
+        </div>
+        {% endif %}
+        {% if opportunity.stipend %}
+        <div>
+          <div class="text-muted">Stipend</div>
+          <div style="font-weight:500;">{{ opportunity.stipend }}</div>
+        </div>
+        {% endif %}
+        <div>
+          <div class="text-muted">Status</div>
+          <span class="badge badge-{% if opportunity.status == 'OPEN' %}open{% else %}other{% endif %}">
+            {{ opportunity.status }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

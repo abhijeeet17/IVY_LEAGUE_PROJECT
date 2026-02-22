@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Ivy Intelligence{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ivy: #1B4332;
+      --ivy-light: #2D6A4F;
+      --gold: #B8860B;
+      --gold-light: #DAA520;
+      --cream: #FAFAF7;
+      --text: #1A1A2E;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --card-bg: #FFFFFF;
+      --danger: #DC2626;
+      --success: #059669;
+      --warning: #D97706;
+      --sidebar-w: 240px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ── Sidebar ──────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--ivy);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .sidebar-brand {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+    .sidebar-brand p {
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 2px;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 0;
+    }
+    .nav-section {
+      padding: 0 16px;
+      margin-bottom: 4px;
+    }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      padding: 8px 4px 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255,255,255,0.12);
+      color: white;
+    }
+    .nav-item .icon { font-size: 18px; width: 20px; text-align: center; }
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: white;
+      flex-shrink: 0;
+    }
+    .user-chip span { font-size: 13px; color: rgba(255,255,255,0.9); }
+
+    /* ── Main ─────────────────────────────────────────────── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 12px; align-items: center; }
+    .page-content { padding: 28px; }
+
+    /* ── Cards ────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    /* ── Buttons ──────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--ivy); color: white; }
+    .btn-primary:hover { background: var(--ivy-light); }
+    .btn-gold { background: var(--gold); color: white; }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: #f3f4f6; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+    .btn-danger { background: var(--danger); color: white; }
+
+    /* ── Badges ───────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-ai    { background: #DBEAFE; color: #1D4ED8; }
+    .badge-ml    { background: #EDE9FE; color: #6D28D9; }
+    .badge-cs    { background: #D1FAE5; color: #065F46; }
+    .badge-bio   { background: #FEE2E2; color: #991B1B; }
+    .badge-ece   { background: #FEF3C7; color: #92400E; }
+    .badge-law   { background: #FCE7F3; color: #9D174D; }
+    .badge-bus   { background: #FEF9C3; color: #78350F; }
+    .badge-ds    { background: #CFFAFE; color: #164E63; }
+    .badge-cyb   { background: #F3F4F6; color: #1F2937; }
+    .badge-other { background: #F3F4F6; color: #6B7280; }
+    .badge-open  { background: #D1FAE5; color: #065F46; }
+    .badge-closing { background: #FEE2E2; color: #991B1B; }
+    .badge-research { background: #E0E7FF; color: #3730A3; }
+    .badge-scholarship { background: #FEF3C7; color: #92400E; }
+    .badge-hackathon { background: #FCE7F3; color: #9D174D; }
+
+    /* ── Forms ────────────────────────────────────────────── */
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+      background: white;
+    }
+    .form-control:focus { border-color: var(--ivy); }
+
+    /* ── Alerts ───────────────────────────────────────────── */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-success { background: #D1FAE5; color: #065F46; }
+    .alert-error   { background: #FEE2E2; color: #991B1B; }
+    .alert-info    { background: #DBEAFE; color: #1D4ED8; }
+
+    /* ── Grid ─────────────────────────────────────────────── */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    /* ── Stat Cards ───────────────────────────────────────── */
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ivy);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main { margin-left: 0; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .text-muted { color: var(--muted); }
+    .text-sm { font-size: 13px; }
+    .mt-1 { margin-top: 8px; }
+    .mt-2 { margin-top: 16px; }
+    .mt-3 { margin-top: 24px; }
+    .mb-2 { margin-bottom: 16px; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 12px; }
+    .justify-between { justify-content: space-between; }
+    .w-full { width: 100%; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- ── Sidebar ─────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h1>🎓 Ivy Intelligence</h1>
+    <p>Opportunity Network</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <a href="/dashboard/" class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
+        <span class="icon">🏠</span> Dashboard
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Opportunities</div>
+      <a href="/opportunities/" class="nav-item {% if '/opportunities/' in request.path %}active{% endif %}">
+        <span class="icon">🔭</span> Browse All
+      </a>
+      <a href="/opportunities/my-applications/" class="nav-item">
+        <span class="icon">📋</span> My Applications
+      </a>
+      {% if user.is_staff %}
+      <a href="/opportunities/scraper/status/" class="nav-item">
+        <span class="icon">⚙️</span> Scraper Status
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Community</div>
+      <a href="/community/" class="nav-item {% if '/community/' in request.path %}active{% endif %}">
+        <span class="icon">💬</span> Feed
+      </a>
+      <a href="/community/post/create/" class="nav-item">
+        <span class="icon">✏️</span> New Post
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Profile</div>
+      <a href="/students/profile/" class="nav-item">
+        <span class="icon">👤</span> My Profile
+      </a>
+      <a href="/incoscore/leaderboard/" class="nav-item">
+        <span class="icon">🏆</span> Leaderboard
+      </a>
+      <a href="/incoscore/my-score/" class="nav-item">
+        <span class="icon">📊</span> My InCoScore
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar">
+        {% if user.student_profile.full_name %}
+          {{ user.student_profile.initials }}
+        {% else %}
+          {{ user.username|first|upper }}
+        {% endif %}
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:white;">
+          {{ user.get_full_name|default:user.username }}
+        </div>
+        <a href="/students/logout/" style="font-size:11px;color:rgba(255,255,255,0.5);">Sign out</a>
+      </div>
+    </div>
+  </div>
+</aside>
+{% endif %}
+
+<!-- ── Main Content ─────────────────────────────────── -->
+<div class="main">
+  {% if user.is_authenticated %}
+  <div class="topbar">
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-actions">
+      {% block topbar_actions %}{% endblock %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Messages -->
+  {% if messages %}
+  <div style="padding: 16px 28px 0;">
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags|default:'info' }}">
+      {% if msg.tags == 'success' %}✅{% elif msg.tags == 'error' %}❌{% else %}ℹ️{% endif %}
+      {{ msg }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="{% if user.is_authenticated %}page-content{% endif %}">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

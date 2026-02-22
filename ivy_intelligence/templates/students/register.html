@@ -1,0 +1,50 @@
+{% extends "base/base.html" %}
+{% block title %}Register — Ivy Intelligence{% endblock %}
+
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--ivy) 0%,#0a2518 100%);">
+  <div style="width:100%;max-width:440px;padding:20px;">
+    <div style="text-align:center;margin-bottom:32px;color:white;">
+      <div style="font-size:48px;">🎓</div>
+      <h1 style="font-size:24px;font-weight:700;color:var(--gold-light);">Create Account</h1>
+      <p style="font-size:14px;opacity:0.7;margin-top:4px;">Join the Ivy League Opportunity Network</p>
+    </div>
+
+    <div class="card" style="padding:32px;">
+      {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="full_name" class="form-control" placeholder="Rohan Sharma" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control" placeholder="rohan_sharma" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="rohan@lpu.in" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Min. 8 characters" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:12px;">
+          Create Account →
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--muted);">
+        Already have an account?
+        <a href="/students/login/" style="color:var(--ivy);font-weight:600;">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

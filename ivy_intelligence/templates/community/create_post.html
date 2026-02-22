@@ -1,0 +1,41 @@
+{% extends "base/base.html" %}
+{% block page_title %}Community Feed{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'community:create_post' %}" class="btn btn-primary mb-2">
+  + Create Post
+</a>
+
+<div style="display:grid;gap:16px;">
+  {% for post in posts %}
+  <div class="card" style="padding:18px;">
+    <div style="display:flex;justify-content:space-between;">
+      <div>
+        <strong>{{ post.author.full_name }}</strong>
+        <div class="text-muted text-sm">
+          {{ post.created_at|timesince }} ago
+        </div>
+      </div>
+      <div class="text-muted text-sm">
+        💬 {{ post.comments.count }} · 👍 {{ post.likes_count }}
+      </div>
+    </div>
+
+    <h4 style="margin-top:10px;">
+      <a href="{% url 'community:post_detail' post.pk %}">
+        {{ post.title }}
+      </a>
+    </h4>
+
+    <p>{{ post.content|truncatechars:200 }}</p>
+  </div>
+  {% empty %}
+  <div class="card" style="padding:40px;text-align:center;">
+    <h3>No posts yet</h3>
+    <p>Be the first to contribute.</p>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

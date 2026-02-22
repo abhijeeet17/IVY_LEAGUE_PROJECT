@@ -1,0 +1,142 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<style>
+.score-card {
+    border-radius: 16px;
+    transition: all 0.3s ease;
+}
+.score-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+.score-value {
+    font-size: 2rem;
+    font-weight: bold;
+}
+.gradient-header {
+    background: linear-gradient(135deg, #4e73df, #1cc88a);
+    color: white;
+    border-radius: 16px;
+}
+.progress {
+    height: 10px;
+    border-radius: 10px;
+}
+</style>
+
+<div class="container mt-4">
+
+    <div class="p-4 gradient-header shadow mb-4">
+        <h2 class="fw-bold">🏆 My InCoScore</h2>
+        <p class="mb-0">Track your competency performance across domains</p>
+    </div>
+
+    {% if incoscore %}
+    <div class="card score-card shadow-sm p-4 mb-4 border-0">
+
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4>Total Score</h4>
+                <div id="animatedScore" class="display-4 fw-bold text-primary">
+                    {{ incoscore.total_score }}
+                </div>
+                <p class="text-muted mb-0">Rank #{{ incoscore.rank|default:"-" }}</p>
+            </div>
+
+            <div style="width: 200px;">
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success" 
+                         style="width: {{ incoscore.total_score|floatformat:0 }}%">
+                    </div>
+                </div>
+                <small class="text-muted">Performance Index</small>
+            </div>
+        </div>
+
+        <hr>
+
+        <small class="text-muted">
+            Last Updated: {{ incoscore.last_updated }}
+        </small>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-4 mb-4">
+            <div class="card score-card border-0 shadow-sm p-4 text-center">
+                <h6>Research</h6>
+                <div class="score-value text-info">{{ incoscore.research_points }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card score-card border-0 shadow-sm p-4 text-center">
+                <h6>Internship</h6>
+                <div class="score-value text-warning">{{ incoscore.internship_points }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card score-card border-0 shadow-sm p-4 text-center">
+                <h6>Hackathon</h6>
+                <div class="score-value text-danger">{{ incoscore.hackathon_points }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card score-card border-0 shadow-sm p-4 text-center">
+                <h6>Competition</h6>
+                <div class="score-value text-success">{{ incoscore.competition_points }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card score-card border-0 shadow-sm p-4 text-center">
+                <h6>Coding</h6>
+                <div class="score-value text-primary">{{ incoscore.coding_points }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card score-card border-0 shadow-sm p-4 text-center">
+                <h6>Community</h6>
+                <div class="score-value text-dark">{{ incoscore.community_points }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="card shadow-sm border-0 p-5 text-center">
+        <h4>No Score Yet</h4>
+        <p class="text-muted">Add achievements to generate your InCoScore.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- Animation Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const el = document.getElementById("animatedScore");
+    if (el) {
+        let final = parseFloat(el.innerText);
+        let current = 0;
+        let increment = final / 40;
+        let interval = setInterval(() => {
+            current += increment;
+            if (current >= final) {
+                current = final;
+                clearInterval(interval);
+            }
+            el.innerText = current.toFixed(1);
+        }, 30);
+    }
+});
+</script>
+
+{% endblock %}

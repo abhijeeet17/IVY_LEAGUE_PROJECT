@@ -1,0 +1,91 @@
+{% extends "base/base.html" %}
+{% block title %}Scraper Status — Ivy Intelligence{% endblock %}
+{% block page_title %}⚙️ Real-Time Scraper Status{% endblock %}
+
+{% block topbar_actions %}
+<form action="/opportunities/scraper/trigger/" method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-primary btn-sm">⚡ Trigger Manual Scrape</button>
+</form>
+{% endblock %}
+
+{% block content %}
+
+<!-- Scheduler Status -->
+<div class="grid-3 mb-2">
+  <div class="stat-card">
+    <div class="stat-value" style="color:{% if scheduler.running %}var(--success){% else %}var(--danger){% endif %};">
+      {% if scheduler.running %}RUNNING{% else %}STOPPED{% endif %}
+    </div>
+    <div class="stat-label">Scheduler Status</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ stats.total_opportunities }}</div>
+    <div class="stat-label">Total Opportunities</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ stats.universities_monitored }}</div>
+    <div class="stat-label">Universities Indexed</div>
+  </div>
+</div>
+
+{% if scheduler.jobs %}
+<div class="card mb-2">
+  <h3 class="card-title">Scheduled Jobs</h3>
+  {% for job in scheduler.jobs %}
+  <div style="padding:10px;background:#f9fafb;border-radius:8px;margin-bottom:8px;">
+    <div style="font-weight:600;">{{ job.name }}</div>
+    <div class="text-sm text-muted">Next run: {{ job.next_run }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Scrape Logs -->
+<div class="card">
+  <h3 class="card-title">Recent Scrape Logs</h3>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead>
+        <tr style="background:#f9fafb;text-align:left;">
+          <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border);">University</th>
+          <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border);">Started</th>
+          <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border);">Duration</th>
+          <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border);">Status</th>
+          <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border);">Found</th>
+          <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border);">New</th>
+          <th style="padding:10px 12px;font-weight:600;border-bottom:1px solid var(--border);">Errors</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:10px 12px;font-weight:500;">{{ log.university_name }}</td>
+          <td style="padding:10px 12px;color:var(--muted);">{{ log.started_at|date:"M d, H:i" }}</td>
+          <td style="padding:10px 12px;color:var(--muted);">
+            {% if log.duration_seconds %}{{ log.duration_seconds|floatformat:1 }}s{% else %}—{% endif %}
+          </td>
+          <td style="padding:10px 12px;">
+            <span class="badge {% if log.status == 'SUCCESS' %}badge-open{% elif log.status == 'FAILED' %}badge-closing{% elif log.status == 'RUNNING' %}badge-ai{% else %}badge-other{% endif %}">
+              {{ log.status }}
+            </span>
+          </td>
+          <td style="padding:10px 12px;">{{ log.opportunities_found }}</td>
+          <td style="padding:10px 12px;color:var(--success);font-weight:600;">+{{ log.new_opportunities }}</td>
+          <td style="padding:10px 12px;color:var(--danger);font-size:12px;">
+            {{ log.error_message|truncatechars:40 }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="padding:24px;text-align:center;color:var(--muted);">
+            No scrape logs yet. Trigger a manual scrape or wait for the scheduler.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

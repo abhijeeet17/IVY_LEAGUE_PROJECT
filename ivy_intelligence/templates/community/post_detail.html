@@ -1,0 +1,25 @@
+{% extends "base/base.html" %}
+{% block page_title %}Create Post{% endblock %}
+
+{% block content %}
+
+<div class="card" style="padding:20px;">
+  <form method="post">
+    {% csrf_token %}
+
+    <label>Title</label>
+    <input type="text" name="title" class="form-control" required>
+
+    <label class="mt-2">Domain Tag</label>
+    <input type="text" name="domain_tag" class="form-control">
+
+    <label class="mt-2">Content</label>
+    <textarea name="content" rows="5" class="form-control" required></textarea>
+
+    <button type="submit" class="btn btn-primary mt-3">
+      Publish
+    </button>
+  </form>
+</div>
+
+{% endblock %}

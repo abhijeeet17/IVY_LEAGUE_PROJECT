@@ -1,0 +1,169 @@
+{% extends "base/base.html" %}
+{% block title %}Dashboard — Ivy Intelligence{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+<a href="/opportunities/" class="btn btn-primary btn-sm">🔭 Browse Opportunities</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Stats Row -->
+<div class="grid-4 mb-2">
+  <div class="stat-card">
+    <div class="stat-value" style="color:var(--ivy);">{{ stats.total_open }}</div>
+    <div class="stat-label">Open Opportunities</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:var(--gold);">{{ stats.universities }}</div>
+    <div class="stat-label">Universities Monitored</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:#6D28D9;">{{ stats.domains }}</div>
+    <div class="stat-label">Domains Covered</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:var(--success);">{{ stats.new_today }}</div>
+    <div class="stat-label">New Today</div>
+  </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns: 2fr 1fr;">
+
+  <!-- Left: Personalized Opportunities -->
+  <div>
+    <div class="card mb-2">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="card-title" style="margin-bottom:0;">🎯 Personalized For You</h3>
+        <a href="/opportunities/" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      {% for opp in personalized_opps %}
+      <div style="padding: 14px 0; border-bottom: 1px solid var(--border);">
+        <div class="flex justify-between items-center">
+          <div style="flex:1; min-width:0;">
+            <a href="/opportunities/{{ opp.pk }}/"
+               style="font-weight:600;font-size:14px;color:var(--text);text-decoration:none;display:block;"
+               class="truncate">{{ opp.title }}</a>
+            <div class="text-sm text-muted mt-1">
+              🏛 {{ opp.university_name }}
+              {% if opp.deadline %}
+              · 📅 Deadline: {{ opp.deadline }}
+              {% endif %}
+            </div>
+          </div>
+          <div style="margin-left:12px; flex-shrink:0;">
+            <span class="badge badge-{{ opp.domain|lower }}">{{ opp.get_domain_display }}</span>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-muted text-sm" style="padding:16px 0; text-align:center;">
+        No opportunities yet. 
+        {% if not profile %}
+        <a href="/students/profile/edit/">Complete your profile</a> to get personalized suggestions.
+        {% else %}
+        The scraper is running — check back soon!
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Closing Soon -->
+    {% if closing_soon %}
+    <div class="card mb-2">
+      <h3 class="card-title">⏰ Closing Soon</h3>
+      {% for opp in closing_soon %}
+      <div class="flex justify-between items-center" style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+        <div>
+          <a href="/opportunities/{{ opp.pk }}/" style="font-weight:500;font-size:14px;color:var(--text);text-decoration:none;">
+            {{ opp.title|truncatechars:60 }}
+          </a>
+          <div class="text-sm" style="color:var(--danger); margin-top:2px;">
+            ⚠️ {{ opp.days_until_deadline }} day{{ opp.days_until_deadline|pluralize }} left
+          </div>
+        </div>
+        <a href="/opportunities/{{ opp.pk }}/" class="btn btn-sm" style="background:var(--danger);color:white;">Apply</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Sidebar -->
+  <div>
+    <!-- InCoScore -->
+    {% if incoscore %}
+    <div class="card mb-2" style="text-align:center;">
+      <h3 class="card-title">🏆 Your InCoScore</h3>
+      <div style="font-size:48px;font-weight:800;color:var(--ivy);">{{ incoscore.total_score|floatformat:0 }}</div>
+      <div class="text-muted text-sm mt-1">Rank #{{ incoscore.rank|default:"—" }}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">
+        <div style="background:#f9fafb;border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-weight:700;color:var(--ivy);">{{ incoscore.research_points|floatformat:0 }}</div>
+          <div class="text-sm text-muted">Research</div>
+        </div>
+        <div style="background:#f9fafb;border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-weight:700;color:var(--ivy);">{{ incoscore.hackathon_points|floatformat:0 }}</div>
+          <div class="text-sm text-muted">Hackathon</div>
+        </div>
+        <div style="background:#f9fafb;border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-weight:700;color:var(--ivy);">{{ incoscore.internship_points|floatformat:0 }}</div>
+          <div class="text-sm text-muted">Internship</div>
+        </div>
+        <div style="background:#f9fafb;border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-weight:700;color:var(--ivy);">{{ incoscore.community_points|floatformat:0 }}</div>
+          <div class="text-sm text-muted">Community</div>
+        </div>
+      </div>
+      <a href="/students/achievements/add/" class="btn btn-primary w-full mt-2" style="justify-content:center;">+ Add Achievement</a>
+    </div>
+    {% else %}
+    <div class="card mb-2" style="text-align:center;">
+      <h3 class="card-title">🏆 InCoScore</h3>
+      <div class="text-muted text-sm">
+        <a href="/students/profile/edit/">Complete your profile</a> to start earning InCoScore points!
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Leaderboard Preview -->
+    {% if top_students %}
+    <div class="card mb-2">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="card-title" style="margin-bottom:0;">🥇 Leaderboard</h3>
+        <a href="/incoscore/leaderboard/" class="btn btn-outline btn-sm">Full</a>
+      </div>
+      {% for entry in top_students %}
+      <div class="flex items-center gap-2" style="padding: 8px 0; border-bottom: 1px solid var(--border);">
+        <span style="font-weight:700;color:var(--muted);width:20px;text-align:center;">{{ forloop.counter }}</span>
+        <div class="avatar" style="width:28px;height:28px;font-size:12px;">{{ entry.student.initials }}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:500;" class="truncate">{{ entry.student.full_name }}</div>
+        </div>
+        <span style="font-weight:700;font-size:13px;color:var(--ivy);">{{ entry.total_score|floatformat:0 }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- My Applications -->
+    {% if my_apps %}
+    <div class="card">
+      <h3 class="card-title">📋 My Applications</h3>
+      {% for app in my_apps %}
+      <div style="padding: 8px 0; border-bottom: 1px solid var(--border);">
+        <div style="font-size:13px;font-weight:500;" class="truncate">
+          {{ app.opportunity.title|truncatechars:45 }}
+        </div>
+        <span class="badge {% if app.status == 'SUBMITTED' %}badge-open{% elif app.status == 'ACCEPTED' %}badge-ai{% else %}badge-other{% endif %}" style="margin-top:4px;">
+          {{ app.status }}
+        </span>
+      </div>
+      {% endfor %}
+      <a href="/opportunities/my-applications/" class="btn btn-outline btn-sm w-full mt-2" style="justify-content:center;">View All</a>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

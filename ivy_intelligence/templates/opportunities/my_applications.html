@@ -1,0 +1,96 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">📄 My Applications</h2>
+            <p class="text-muted mb-0">Track your submitted opportunities</p>
+        </div>
+        <a href="{% url 'opportunities:list' %}" class="btn btn-success">
+            + Browse Opportunities
+        </a>
+    </div>
+
+    {% if applications %}
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Opportunity</th>
+                        <th>University</th>
+                        <th>Status</th>
+                        <th>Applied On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'opportunities:detail' app.opportunity.id %}" 
+                               class="fw-semibold text-decoration-none">
+                                {{ app.opportunity.title }}
+                            </a>
+                            <div class="small text-muted">
+                                {{ app.opportunity.domain }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ app.opportunity.university_name }}
+                        </td>
+
+                        <td>
+                            {% if app.status == "SUBMITTED" %}
+                                <span class="badge bg-primary px-3 py-2">
+                                    Submitted
+                                </span>
+                            {% elif app.status == "ACCEPTED" %}
+                                <span class="badge bg-success px-3 py-2">
+                                    Accepted
+                                </span>
+                            {% elif app.status == "REJECTED" %}
+                                <span class="badge bg-danger px-3 py-2">
+                                    Rejected
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary px-3 py-2">
+                                    {{ app.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="text-muted">
+                                {{ app.applied_at|date:"M d, Y" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="card shadow-sm border-0 p-5 text-center">
+        <h4 class="mb-3">🚀 No Applications Yet</h4>
+        <p class="text-muted">
+            Start applying to Ivy League opportunities and track them here.
+        </p>
+        <a href="{% url 'opportunities:list' %}" class="btn btn-success mt-3">
+            Browse Opportunities
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

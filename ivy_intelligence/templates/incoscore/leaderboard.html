@@ -1,0 +1,48 @@
+{% extends "base/base.html" %}
+{% block title %}InCoScore Leaderboard{% endblock %}
+{% block page_title %}🏆 InCoScore Leaderboard{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h3 class="card-title">Student Rankings</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:14px;">
+    <thead>
+      <tr style="background:#f9fafb;">
+        <th style="padding:12px;text-align:left;font-weight:600;">#</th>
+        <th style="padding:12px;text-align:left;font-weight:600;">Student</th>
+        <th style="padding:12px;text-align:right;font-weight:600;">Score</th>
+        <th style="padding:12px;text-align:right;font-weight:600;">Research</th>
+        <th style="padding:12px;text-align:right;font-weight:600;">Hackathon</th>
+        <th style="padding:12px;text-align:right;font-weight:600;">Internship</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in top_students %}
+      <tr style="border-top:1px solid var(--border);{% if forloop.counter <= 3 %}background:#fffbeb;{% endif %}">
+        <td style="padding:12px;font-weight:700;font-size:18px;">
+          {% if forloop.counter == 1 %}🥇
+          {% elif forloop.counter == 2 %}🥈
+          {% elif forloop.counter == 3 %}🥉
+          {% else %}{{ forloop.counter }}{% endif %}
+        </td>
+        <td style="padding:12px;">
+          <a href="/students/profile/{{ entry.student.user.username }}/"
+             style="font-weight:600;color:var(--text);text-decoration:none;">
+            {{ entry.student.full_name }}
+          </a>
+          <div class="text-sm text-muted">{{ entry.student.university_name|truncatechars:40 }}</div>
+        </td>
+        <td style="padding:12px;text-align:right;font-size:20px;font-weight:800;color:var(--ivy);">
+          {{ entry.total_score|floatformat:0 }}
+        </td>
+        <td style="padding:12px;text-align:right;">{{ entry.research_points|floatformat:0 }}</td>
+        <td style="padding:12px;text-align:right;">{{ entry.hackathon_points|floatformat:0 }}</td>
+        <td style="padding:12px;text-align:right;">{{ entry.internship_points|floatformat:0 }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="padding:32px;text-align:center;color:var(--muted);">No scores yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

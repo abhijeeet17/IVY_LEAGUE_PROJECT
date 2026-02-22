@@ -1,0 +1,47 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow p-4">
+        <h2 class="mb-4">🏅 Add Achievement</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label>Achievement Type</label>
+                <select name="achievement_type" class="form-control">
+                    {% for value, label in achievement_choices %}
+                        <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label>Title</label>
+                <input type="text" name="title" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Description</label>
+                <textarea name="description" class="form-control"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Organization</label>
+                <input type="text" name="organization" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label>Proof URL</label>
+                <input type="url" name="proof_url" class="form-control">
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                ➕ Add Achievement
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

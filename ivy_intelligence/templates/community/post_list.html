@@ -1,0 +1,39 @@
+{% for item in feed_items %}
+  <div class="card mb-2">
+
+    {% if item.author %}
+      <div style="font-weight:600;">
+        {{ item.author.full_name }}
+      </div>
+
+      <div style="font-size:16px;font-weight:600;">
+        {{ item.title }}
+      </div>
+
+      <p>{{ item.content }}</p>
+
+      <div class="text-sm text-muted">
+        {{ item.created_at|timesince }} ago
+      </div>
+
+    {% else %}
+      <div class="badge badge-ai">
+        🏛 {{ item.university }}
+      </div>
+
+      <div style="font-size:16px;font-weight:600;">
+        {{ item.title }}
+      </div>
+
+      <p>{{ item.summary|safe|truncatechars:200 }}</p>
+
+      <a href="{{ item.link }}" target="_blank"
+         class="btn btn-outline btn-sm mt-1">
+         Read Full Article →
+      </a>
+    {% endif %}
+
+  </div>
+{% empty %}
+  <div class="card">No posts yet</div>
+{% endfor %}
