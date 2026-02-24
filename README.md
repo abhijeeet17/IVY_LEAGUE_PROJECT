@@ -161,13 +161,6 @@ ivy_intelligence/
 | API | Django REST Framework |
 | Frontend | HTML + CSS (Responsive, mobile-friendly) |
 
----
-
-## 📝 Blog & Video
-
-- 📰 Medium Blog: [YOUR_MEDIUM_LINK]
-- 🎥 OBS Video: [YOUR_VIDEO_LINK]
-- 💻 GitHub: [YOUR_GITHUB_LINK]
 
 ---
 
